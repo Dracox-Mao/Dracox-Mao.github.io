@@ -491,6 +491,44 @@ code {
   50%, 100% { opacity: 0.35; }
 }
 
+/* ── Looping pixel skyline strip at page bottom ─────────── */
+.px-marquee {
+  overflow: hidden;
+  width: 100%;
+  background: var(--bg-deep);
+  border-top: 1px solid var(--line-strong);
+  padding: 0.7rem 0;
+}
+
+.px-marquee-track {
+  display: flex;
+  align-items: center;
+  gap: 2.5rem;
+  width: max-content;
+  will-change: transform;
+  animation: pxMarquee 22s linear infinite;
+}
+
+.px-marquee-track .pixel-svg { flex: 0 0 auto; }
+
+.px-marquee-word {
+  font-family: "JetBrains Mono", "Fira Code", "Liberation Mono", "DejaVu Sans Mono", monospace;
+  font-size: 0.8rem;
+  letter-spacing: 0.12em;
+  color: #dce6f7;
+  white-space: nowrap;
+  text-transform: uppercase;
+}
+
+@keyframes pxMarquee {
+  from { transform: translateX(0); }
+  to   { transform: translateX(-50%); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .px-marquee-track { animation: none; }
+}
+
 @keyframes pxBob {
   0%, 100% { transform: translateY(0); }
   50% { transform: translateY(-2px); }
