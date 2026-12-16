@@ -6,7 +6,7 @@
 <title>Dracox Mao</title>
 <meta name="description" content="Dracox Mao — FIT, mechatronics major, OS & AI builder.">
 <link rel="icon" type="image/png" href="favicon.png">
-<link rel="stylesheet" href="style.css?v=20261216d">
+<link rel="stylesheet" href="style.css?v=20261216e">
 </head>
 <body>
 
@@ -78,9 +78,61 @@ dracox_mao — Ada × Assembly × Rust</pre>
           <rect class="px-pkt-1" x="11" y="12" width="1" height="1" fill="#2b59c3"/>
           <rect class="px-pkt-2" x="11" y="14" width="1" height="1" fill="#5ac8fa"/>
           <rect class="px-cursor" x="17" y="12" width="1" height="2" fill="#141e30"/>
+          <!-- Pixel ocean wave & rising bubbles -->
+          <g class="px-wave">
+            <rect x="0" y="10" width="2" height="1" fill="#93c5fd"/>
+            <rect x="3" y="10" width="2" height="1" fill="#bfdbfe"/>
+            <rect x="15" y="10" width="2" height="1" fill="#93c5fd"/>
+            <rect x="18" y="10" width="2" height="1" fill="#bfdbfe"/>
+          </g>
+          <rect class="px-bubble-1" x="2" y="7" width="1" height="1" fill="#5ac8fa"/>
+          <rect class="px-bubble-2" x="17" y="8" width="1" height="1" fill="#93c5fd"/>
         </svg>
         <span class="pixel-caption">ADA · ASM · RUST · ZERO-C</span>
       </div>
+    </div>
+  </section>
+
+  <section class="pixel-lab" aria-label="Bare-metal pipeline animation">
+    <div class="pixel-lab-head">
+      <h2><span class="pixel-dot"></span>Live Kernel Pipeline (Pixel)</h2>
+      <span class="pixel-caption">UEFI → ASM → ADA(RTL8139) → RUST(HTML/FB)</span>
+    </div>
+    <div class="pixel-stage-wide">
+      <svg class="pixel-svg" width="640" height="88" viewBox="0 0 80 11" shape-rendering="crispEdges">
+        <!-- Node 1: Boot / ASM -->
+        <rect x="1" y="2" width="10" height="7" fill="#152544"/>
+        <rect x="2" y="3" width="8" height="5" fill="#2b59c3"/>
+        <rect class="px-led-1" x="3" y="4" width="2" height="1" fill="#7dd3fc"/>
+        <rect x="3" y="6" width="5" height="1" fill="#eef3fa"/>
+        <!-- Bus 1 -->
+        <rect x="12" y="5" width="11" height="1" fill="#aebfdc"/>
+        <!-- Node 2: Ada NIC -->
+        <rect x="24" y="2" width="10" height="7" fill="#152544"/>
+        <rect x="25" y="3" width="8" height="5" fill="#4f46e5"/>
+        <rect class="px-led-2" x="26" y="4" width="2" height="1" fill="#e0e7ff"/>
+        <rect x="26" y="6" width="5" height="1" fill="#c7d2fe"/>
+        <!-- Bus 2 -->
+        <rect x="35" y="5" width="11" height="1" fill="#aebfdc"/>
+        <!-- Node 3: Rust Core -->
+        <rect x="47" y="2" width="10" height="7" fill="#152544"/>
+        <rect x="48" y="3" width="8" height="5" fill="#d97706"/>
+        <rect class="px-led-3" x="49" y="4" width="2" height="1" fill="#fef3c7"/>
+        <rect x="49" y="6" width="5" height="1" fill="#fde68a"/>
+        <!-- Bus 3 -->
+        <rect x="58" y="5" width="9" height="1" fill="#aebfdc"/>
+        <!-- Node 4: Pixel HTML Screen -->
+        <rect x="68" y="1" width="11" height="9" fill="#141e30"/>
+        <rect x="69" y="2" width="9" height="7" fill="#eef3fa"/>
+        <rect class="px-screen-line-1" x="70" y="3" width="5" height="1" fill="#2b59c3"/>
+        <rect class="px-screen-line-2" x="70" y="5" width="7" height="1" fill="#52627a"/>
+        <rect class="px-screen-line-3" x="70" y="7" width="4" height="1" fill="#2b59c3"/>
+        <rect class="px-cursor" x="75" y="7" width="1" height="1" fill="#141e30"/>
+        <!-- Moving pixel packets along bus -->
+        <rect class="px-bus-1" x="12" y="4" width="2" height="1" fill="#2b59c3"/>
+        <rect class="px-bus-2" x="24" y="6" width="2" height="1" fill="#5ac8fa"/>
+        <rect class="px-bus-3" x="35" y="4" width="2" height="1" fill="#f59e0b"/>
+      </svg>
     </div>
   </section>
 
