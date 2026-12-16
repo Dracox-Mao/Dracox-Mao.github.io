@@ -5,6 +5,19 @@
 window.POSTS = {
   "posts": [
     {
+      "slug": "dracokn-aaros",
+      "title": "DracoKN & AAROS：不用 C 语言的三语言裸机内核实验",
+      "date": "2026-12-16",
+      "readingTime": 3,
+      "summary": "Ada × Assembly × Rust 三语言裸机内核、CLI 优先 UEFI 引导、Zero-JS HTML 桌面与双内核 dracOS 构想。",
+      "tags": [
+        "DracoKN",
+        "AAROS",
+        "OS"
+      ],
+      "body": "# DracoKN & AAROS：不用 C 语言的三语言裸机内核实验\n\n最近一直在折腾 [DracoKN](https://github.com/Dracox-Mao/DracoKN) 与 **AAROS**（*Ada × Assembly × Rust OS*）——一个尝试绕开传统 C 语言，用 **Ada × Assembly × Rust** 三门语言跑在同一条 i386 Multiboot 启动链上的实验性操作系统。\n\n## 为什么做这个\n\n写内核通常默认从 C 起步，但我们想试试把三门性格完全不同的语言拧在一起：\n\n- **Assembly**：负责 Multiboot 入口、保护模式/UEFI 跳板、端口 I/O 与底层显存拷贝；\n- **Ada**：负责硬件驱动与严谨的底层结构（目前已完成串口、PCI 枚举与 RTL8139 网卡驱动原型）；\n- **Rust (`no_std`)**：负责内核主控、输出、调度与上层接口。\n\n配套的用户态工具集 **Draco Star** 则提供了包管理器 `dra`、切用户 `ru`、单次提权 `ruto` 以及一套精简原生命令。\n\n## 最近的几个关键转向\n\n1. **CLI 优先的 UEFI 引导**：真机 UEFI 测试跑通后，明确了内核 CLI 主线永远优先，图形外壳失败不能阻塞启动。\n2. **先写网卡驱动，再做轻量桌面**：优先打通 PCI + RTL8139 网卡，为后续网页/本地轻量界面与内核通信铺路，同时在无专有显卡驱动时直接利用 UEFI GOP Framebuffer 由 CPU 软绘。\n3. **Zero-JS 的 HTML 桌面思路**：AAROS 预览版（ISO 体积严格控制在 1.5 GB 以内）计划以轻量 HTML/CSS 作为桌面皮肤，但由 **Rust 直接解析并绑定原生硬件回调**，避免引入重型 JS 引擎。\n4. **面向未来的 dracOS**：AAROS 负责验证轻量三语言内核与交互，而未来的正式发行版 **dracOS** 则规划让 DracoKN 与 Linux 内核并行处理，借助 Linux 生态托起完整的 GNOME 桌面。\n\n项目仍在持续迭代中，欢迎在 GitHub 关注或交流。\n"
+    },
+    {
       "slug": "hello",
       "title": "关于在院校里写代码，我能想到的几件事",
       "date": "2026-11-03",
@@ -14,7 +27,7 @@ window.POSTS = {
         "随笔",
         "关于"
       ],
-      "body": "这篇文章聊聊我为什么想开一个博客，以及我打算在这里写些什么。\n\n## 先说说我是谁\n\n我是一名 FIT 的学员，专业是机电一体化。白天上课、训练，晚上坐在电脑前面敲键盘。这两个身份看起来不太搭，但在我看来，它们其实是同一件事的两半：都是把一堆零件（或者一堆代码）拼起来，让它按你想的方式动起来。\n\n## 为什么会写代码\n\n最早是因为一台跑着 macOS 10.13 的旧机器。它总是坏，而且坏得莫名其妙。每次修它，我都要去查资料、看文档、试各种命令。慢慢地，我开始好奇这些命令背后到底是什么，然后就一路钻进了 Unix 和 Linux 的世界。\n\n后来用过 Mint、Ubuntu、Fedora、macOS、Windows 10。用得越久，越喜欢命令行那种\"你告诉我为什么错了，我就知道怎么办\"的感觉。\n\n## 打算写什么\n\n大概会是这三类：\n\n- **学习记录**：专业课上学到的东西，用我自己的话再整理一遍\n- **折腾笔记**：装系统、配环境、写脚本踩过的坑，记下来下次就不用再踩\n- **偶尔的想法**：关于技术、关于以后，想到什么写什么\n\n不会写得很勤，但每篇都会认真写。如果某篇对你有用，欢迎在留言板说一句。\n\n## 最后\n\n这个站点是自己写的，纯 HTML 和 CSS，没有框架，没有构建步骤。简单，改起来快，坏了自己也能修。\n\n就这样，下一篇见。\n"
+      "body": "Hello?\nThis is a test message.\nWelcome to **Dracox Mao**'s blog\n"
     }
   ]
 };

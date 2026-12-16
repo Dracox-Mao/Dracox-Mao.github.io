@@ -1,13 +1,22 @@
 {
   "posts": [
     {
+      "slug": "dracokn-aaros",
+      "title": "DracoKN & AAROS：不用 C 语言的三语言裸机内核实验",
+      "date": "2026-12-16",
+      "readingTime": 3,
+      "summary": "Ada × Assembly × Rust 三语言裸机内核、CLI 优先 UEFI 引导、Zero-JS HTML 桌面与双内核 dracOS 构想。",
+      "tags": ["DracoKN", "AAROS", "OS"],
+      "file": "post/dracokn-aaros.md"
+    },
+    {
       "slug": "hello",
       "title": "关于在院校里写代码，我能想到的几件事",
       "date": "2026-11-03",
       "readingTime": 3,
       "summary": "机电一体化专业、Linux 爱好者、一个普通的学员。这篇解释我为什么开这个页面。",
       "tags": ["随笔", "关于"],
-      "file": "posts/hello.md"
+      "file": "post/hello.md"
     }
   ]
 }
