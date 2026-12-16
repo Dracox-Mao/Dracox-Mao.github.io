@@ -4,34 +4,79 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Dracox Mao</title>
-<meta name="description" content="Dracox Mao — FIT, mechatronics major, Linux and AI enthusiast.">
+<meta name="description" content="Dracox Mao — FIT, mechatronics major, OS & AI builder.">
 <link rel="icon" type="image/png" href="favicon.png">
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
+
+<header class="topbar">
+  <div class="topbar-inner">
+    <a class="brand" href="#">Dracox Mao</a>
+    <nav class="topbar-nav">
+      <a href="#projects">Projects</a>
+      <a href="#about">About</a>
+      <a href="#stack">Stack</a>
+      <a href="blog.html" lang="zh-CN">日志</a>
+      <a href="zh.html" lang="zh-CN" hreflang="zh-Hans">中文</a>
+      <a class="topbar-cta" href="https://github.com/Dracox-Mao">GitHub</a>
+    </nav>
+  </div>
+</header>
+
 <main>
 
-  <header class="card hero">
-    <pre class="logo">  ┌───────────────┐
-  │ $ whoami      │
-  │ dracox_mao    │
-  └───────────────┘</pre>
-    <h1>Dracox Mao</h1>
+  <section class="card hero">
+    <span class="eyebrow">AAROS · DracoKN · dracOS</span>
+    <h1>Built without C.<br>Driven by curiosity.</h1>
     <p class="tagline">
       FIT student, training to become a sergeant in the
       <strong>People's Liberation Army</strong>.
+      Writing bare-metal kernels &amp; AI tools between drills.
     </p>
+    <pre class="logo">$ whoami
+dracox_mao — Ada × Assembly × Rust</pre>
     <nav class="links">
-      <a href="https://github.com/Dracox-Mao">GitHub</a>
-      <a href="#about">About</a>
-      <a href="#projects">Projects</a>
-      <a href="#stack">Stack</a>
-      <a href="#links">Links</a>
-      <a href="blog.html" lang="zh-CN">日志</a>
-      <a href="support.html" lang="zh-CN">赞赏</a>
-      <a href="zh.html" lang="zh-CN" hreflang="zh-Hans">中文</a>
+      <a href="https://github.com/Dracox-Mao/DracoKN">DracoKN Repo</a>
+      <a href="blog.html" lang="zh-CN">阅读日志</a>
+      <a href="support.html" lang="zh-CN">赞赏支持</a>
+      <a href="zh.html" lang="zh-CN" hreflang="zh-Hans">简体中文</a>
     </nav>
-  </header>
+  </section>
+
+  <section id="projects" class="spec-grid">
+    <article class="spec-card violet">
+      <div class="spec-badge">DracoKN · AAROS</div>
+      <ul class="spec-lines">
+        <li>Ada × Assembly × Rust</li>
+        <li>Zero C Kernel Core</li>
+        <li>CLI-First UEFI + BIOS ISO</li>
+        <li>PCI + RTL8139 NIC Driver</li>
+        <li>Rust-Driven Zero-JS HTML UI</li>
+      </ul>
+      <p class="spec-desc">
+        Experimental i386 bare-metal OS under 1.5 GB ISO budget, paired with the
+        Draco Star command suite (<code>dra</code> / <code>ru</code> / <code>ruto</code>).
+      </p>
+      <a class="spec-link" href="https://github.com/Dracox-Mao/DracoKN">Explore DracoKN →</a>
+    </article>
+
+    <article class="spec-card cyan">
+      <div class="spec-badge">dracOS · AI Lab</div>
+      <ul class="spec-lines">
+        <li>DracoKN + Linux Dual-Kernel</li>
+        <li>AMP / Hypervisor Parallelism</li>
+        <li>Full GNOME Desktop Target</li>
+        <li>Drosophila Mushroom Body LLM</li>
+        <li>Deep Game Theory Plugins</li>
+      </ul>
+      <p class="spec-desc">
+        Next-gen distribution uniting DracoKN control with Linux hardware &amp; GNOME,
+        plus bio-inspired AI research projects.
+      </p>
+      <a class="spec-link" href="https://github.com/Dracox-Mao">All Repositories →</a>
+    </article>
+  </section>
 
   <section class="card" id="about">
     <h2>About</h2>
@@ -48,44 +93,14 @@
       <li><span class="k">School</span><span class="v">FIT</span></li>
       <li><span class="k">Major</span><span class="v">Mechatronics</span></li>
       <li><span class="k">Goal</span><span class="v">Military sergeant, PLA</span></li>
-      <li><span class="k">Interests</span><span class="v">Linux · AI</span></li>
-    </ul>
-  </section>
-
-  <section class="card" id="projects">
-    <h2>Projects</h2>
-    <ul class="linklist">
-      <li>
-        <span class="k">DracoKN &amp; AAROS</span>
-        <a href="https://github.com/Dracox-Mao/DracoKN">Dracox-Mao/DracoKN</a>
-      </li>
-    </ul>
-    <p>
-      An experimental bare-metal OS written without C — combining
-      <strong>Ada</strong>, <strong>Assembly</strong>, and <strong>Rust</strong>
-      on a single i386 Multiboot boot chain (UEFI + BIOS hybrid ISO), alongside
-      the <strong>Draco Star</strong> command suite (<code>dra</code> / <code>ru</code> / <code>ruto</code>).
-    </p>
-    <p class="muted small">
-      Current focus: CLI-first UEFI fallback, RTL8139 NIC driver, and a Rust-driven
-      Zero-JS HTML desktop preview (AAROS) paving the way toward the dual-kernel
-      <strong>dracOS</strong>.
-    </p>
-    <ul class="linklist">
-      <li>
-        <span class="k">Mushroom Body LLM</span>
-        <a href="https://github.com/Dracox-Mao/Drosophila-mushroom-body-simulation">Drosophila-mushroom-body-simulation</a>
-      </li>
-      <li>
-        <span class="k">Deep Game Theory</span>
-        <a href="https://github.com/Dracox-Mao/dsh-or-zcode-deep-game-theory">dsh-or-zcode-deep-game-theory</a>
-      </li>
+      <li><span class="k">Interests</span><span class="v">Bare-Metal OS · Linux · AI</span></li>
     </ul>
   </section>
 
   <section class="card" id="stack">
     <h2>Systems I've lived in</h2>
     <ul class="chips">
+      <li>AAROS / DracoKN</li>
       <li>Linux Mint</li>
       <li>Ubuntu</li>
       <li>Fedora</li>
@@ -101,6 +116,14 @@
       <li>
         <span class="k">GitHub</span>
         <a href="https://github.com/Dracox-Mao">github.com/Dracox-Mao</a>
+      </li>
+      <li>
+        <span class="k">Mushroom Body</span>
+        <a href="https://github.com/Dracox-Mao/Drosophila-mushroom-body-simulation">Drosophila-mushroom-body-simulation</a>
+      </li>
+      <li>
+        <span class="k">Deep Game</span>
+        <a href="https://github.com/Dracox-Mao/dsh-or-zcode-deep-game-theory">dsh-or-zcode-deep-game-theory</a>
       </li>
       <li>
         <span class="k">Aunt — Liu Jia</span>
