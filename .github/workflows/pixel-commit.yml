@@ -1,0 +1,86 @@
+name: pixel commit
+
+on:
+  issues:
+    types: [opened, labeled]
+
+permissions:
+  contents: write
+  issues: write
+
+jobs:
+  place-pixel:
+    if: contains(github.event.issue.labels.*.name, 'pixel')
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Apply pixel
+        id: parse
+        env:
+          ISSUE_TITLE: ${{ github.event.issue.title }}
+          ISSUE_AUTHOR: ${{ github.event.issue.user.login }}
+        run: |
+          python3 - <<'PY' > result.txt
+          import os, re, json, pathlib, datetime, sys
+          title = os.environ.get('ISSUE_TITLE', '')
+          author = os.environ.get('ISSUE_AUTHOR', '')
+          m = re.match(r'^\s*pixel\s+(\d+)\s*,\s*(\d+)\s+#?([0-9a-fA-F]{6})\s*$', title)
+          if not m:
+              print('FAIL bad title'); sys.exit(0)
+          x, y, hx = int(m.group(1)), int(m.group(2)), m.group(3).lower()
+          if not (0 <= x < 1080 and 0 <= y < 560):
+              print('FAIL out of range'); sys.exit(0)
+          hist_p = pathlib.Path('api/pixel-history.json')
+          hist = json.loads(hist_p.read_text()) if hist_p.exists() else {}
+          now = datetime.datetime.now(datetime.timezone.utc).timestamp()
+          last = float(hist.get(author, 0))
+          if now - last < 300:
+              print('COOLDOWN %d' % int(300 - (now - last))); sys.exit(0)
+          hist[author] = now
+          hist_p.write_text(json.dumps(hist, separators=(',', ':')))
+          px_p = pathlib.Path('api/pixel.json')
+          data = json.loads(px_p.read_text()) if px_p.exists() else {"w": 1080, "h": 560, "pixels": {}}
+          data.setdefault('pixels', {})[str(y * 1080 + x)] = int(hx, 16)
+          px_p.write_text(json.dumps(data, separators=(',', ':')))
+          print('OK %d,%d #%s by %s' % (x, y, hx, author))
+          PY
+          cat result.txt
+          if grep -q '^OK' result.txt; then
+            echo "result=ok" >> "$GITHUB_OUTPUT"
+          elif grep -q '^COOLDOWN' result.txt; then
+            echo "result=cooldown" >> "$GITHUB_OUTPUT"
+          else
+            echo "result=fail" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Commit pixel
+        if: steps.parse.outputs.result == 'ok'
+        run: |
+          git config user.name "pixel-bot"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add api/pixel.json api/pixel-history.json
+          git commit -m "pixel: ${{ github.event.issue.title }}"
+          git push
+
+      - name: Comment and close issue
+        if: steps.parse.outputs.result != 'fail'
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const result = '${{ steps.parse.outputs.result }}';
+            const msg = result === 'ok'
+              ? '✅ 像素已成功落下，感谢参与！'
+              : '⏳ 你还在 5 分钟冷却中，请稍后再来。';
+            await github.rest.issues.createComment({
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              issue_number: context.issue.number,
+              body: msg
+            });
+            await github.rest.issues.update({
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              issue_number: context.issue.number,
+              state: 'closed'
+            });
