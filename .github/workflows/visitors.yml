@@ -1,0 +1,39 @@
+name: visitor counter
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "*/15 * * * *"
+
+permissions:
+  contents: write
+
+jobs:
+  bump:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Fetch hits.sh badge & extract views
+        run: |
+          mkdir -p api
+          curl -sL --max-time 15 \
+            "https://hits.sh/dracox-mao.github.io.svg?label=views&color=2b59c3" \
+            -o api/visitors.svg || true
+          python3 -c "
+          import re, json, pathlib
+          p = pathlib.Path('api/visitors.svg')
+          svg = p.read_text(errors='ignore') if p.exists() else ''
+          m = re.search(r'aria-label=\"views: ([0-9]+)\"', svg)
+          val = int(m.group(1)) if m else 0
+          pathlib.Path('api/visitors.json').write_text(json.dumps({'views': val}))
+          print('views:', val)
+          "
+      - name: Commit visitor count
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add api/visitors.json api/visitors.svg 2>/dev/null || true
+          if ! git diff --cached --quiet; then
+            git commit -m "chore: refresh visitor count"
+            git push
+          fi
