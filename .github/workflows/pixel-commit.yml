@@ -8,12 +8,18 @@ permissions:
   contents: write
   issues: write
 
+concurrency:
+  group: pixel-commit
+  cancel-in-progress: false
+
 jobs:
   place-pixel:
     if: contains(github.event.issue.labels.*.name, 'pixel')
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
 
       - name: Apply pixel
         id: parse
@@ -29,7 +35,10 @@ jobs:
           if not m:
               print('FAIL bad title'); sys.exit(0)
           x, y, hx = int(m.group(1)), int(m.group(2)), m.group(3).lower()
-          if not (0 <= x < 1080 and 0 <= y < 560):
+          px_p = pathlib.Path('api/pixel.json')
+          data = json.loads(px_p.read_text()) if px_p.exists() else {"w": 1080, "h": 560, "pixels": {}}
+          W = int(data.get('w', 1080)); H = int(data.get('h', 560))
+          if not (0 <= x < W and 0 <= y < H):
               print('FAIL out of range'); sys.exit(0)
           hist_p = pathlib.Path('api/pixel-history.json')
           hist = json.loads(hist_p.read_text()) if hist_p.exists() else {}
@@ -39,9 +48,7 @@ jobs:
               print('COOLDOWN %d' % int(300 - (now - last))); sys.exit(0)
           hist[author] = now
           hist_p.write_text(json.dumps(hist, separators=(',', ':')))
-          px_p = pathlib.Path('api/pixel.json')
-          data = json.loads(px_p.read_text()) if px_p.exists() else {"w": 1080, "h": 560, "pixels": {}}
-          data.setdefault('pixels', {})[str(y * 1080 + x)] = int(hx, 16)
+          data.setdefault('pixels', {})[str(y * W + x)] = int(hx, 16)
           px_p.write_text(json.dumps(data, separators=(',', ':')))
           print('OK %d,%d #%s by %s' % (x, y, hx, author))
           PY
@@ -54,12 +61,16 @@ jobs:
             echo "result=fail" >> "$GITHUB_OUTPUT"
           fi
 
+      - name: Regenerate api/pixel.js from api/pixel.json
+        if: steps.parse.outputs.result == 'ok'
+        run: python3 sync_pixel_js.py
+
       - name: Commit pixel
         if: steps.parse.outputs.result == 'ok'
         run: |
           git config user.name "pixel-bot"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add api/pixel.json api/pixel-history.json
+          git add api/pixel.json api/pixel.js api/pixel-history.json
           git commit -m "pixel: ${{ github.event.issue.title }}"
           git push
 
