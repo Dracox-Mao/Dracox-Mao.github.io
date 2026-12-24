@@ -372,10 +372,44 @@
     }
   }, { passive: true });
 
+
+  /* ── Mobil: Klappleiste ─────────────────────────────────── */
+  function klappbar() {
+    var topbar = document.querySelector('.topbar');
+    var btn = document.getElementById('de-menu-toggle');
+    var nav = document.getElementById('de-nav');
+    if (!topbar || !btn || !nav) return;
+
+    function setOpen(open) {
+      topbar.classList.toggle('nav-open', open);
+      btn.setAttribute('aria-expanded', open ? 'true' : 'false');
+    }
+    btn.addEventListener('click', function (e) {
+      e.stopPropagation();
+      setOpen(!topbar.classList.contains('nav-open'));
+    });
+    /* Klick auf einen Link schließt das Menü */
+    nav.addEventListener('click', function (e) {
+      if (e.target.closest('a')) setOpen(false);
+    });
+    /* Klick daneben schließt */
+    document.addEventListener('click', function (e) {
+      if (!topbar.contains(e.target)) setOpen(false);
+    });
+    document.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape') setOpen(false);
+    });
+    /* Beim Drehen / Vergrößern: alles zurücksetzen */
+    window.addEventListener('resize', function () {
+      if (window.innerWidth > 760) setOpen(false);
+    });
+  }
+
   /* ── Start ──────────────────────────────────────────────── */
   function start() {
     if (window.__deStarted) return;
     window.__deStarted = true;
+    klappbar();
     bauen();
     texteSammeln();
     zaehler();
