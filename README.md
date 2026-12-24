@@ -18,6 +18,7 @@
 | `/support.html` | 中文 | 赞赏页（扫码请咖啡） |
 | `/secret.html` | English | 彩蛋页，不在任何导航里，只能从主页底部进入 |
 | `/de.html` | Deutsch | 德语恐怖版主页：越往下滑越诡异（乱码、噪点、眼睛、低语）；`de.css` + `de.js` 两个文件独立，不影响其他页面 |
+| `/de-secret.html` | English | 德语页底部入口进去的模拟恐怖终端：蓝屏 CLI 加载 DracoKN → 连续报错 → KAISER PASSWORD ACTIVATED → 600s 倒计时；输入帝皇密码 `dracoxmao` 中止进程，否则设备自毁；约 15 分钟，读屏方向自适应 |
 
 主页顶部有「中文」按钮，中文页顶部有「English version」，两边互通。
 主页和中文页的导航都能进「日志」和「赞赏」。

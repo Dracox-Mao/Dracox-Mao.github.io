@@ -37,7 +37,7 @@
   };
 
   /* ── Der Sand ─────────────────────────────────────────── */
-  var ebene, ctx, nebel, augenCtx, augeEl, luecke, schimmer, ohr, fuge, schatten, rauschen;
+  var ebene, ctx, nebel, luecke, schimmer, ohr, fuge, schatten, rauschen;
 
   function bauen() {
     ebene = document.createElement('div');
@@ -62,13 +62,6 @@
     schimmer.className = 'de-schimmer';
     schimmer.setAttribute('aria-hidden', 'true');
     PAGE.appendChild(schimmer);
-
-    augeEl = document.createElement('div');
-    augeEl.className = 'de-auge';
-    augeEl.setAttribute('aria-hidden', 'true');
-    augeEl.innerHTML = '<canvas width="96" height="96"></canvas>';
-    PAGE.appendChild(augeEl);
-    augenCtx = augeEl.firstChild.getContext('2d');
 
     fuge = document.createElement('div');
     fuge.className = 'de-fuge';
@@ -120,7 +113,6 @@
     setz(ohr,      s >= 4 ? 1 : 0, s >= 4 ? 'translateY(0)' : 'translateY(100%)');
     setz(schatten, s >= 5 ? 0.5 : (s >= 4 ? 0.25 : 0),
          s >= 5 ? 'translateY(0) scale(1)' : 'translateY(12px) scale(0.94)');
-    if (augeEl) augeEl.style.opacity = String(s >= 5 ? 1 : (s >= 4 ? 0.85 : (s >= 3 ? 0.5 : 0)));
   }
 
   /* ── Tiefe messen ─────────────────────────────────────── */
@@ -243,44 +235,6 @@
     ctx.globalAlpha = 1;
   }
 
-  /* ── Auge ─────────────────────────────────────────────── */
-  var maus = { x: -9999, y: -9999 };
-  function augeZeichnen(t) {
-    if (!augeEl || t < 0.2) return;
-    var a = augenCtx;
-    a.clearRect(0, 0, 96, 96);
-    var blinzeln = (Math.sin(uhr * 0.9) > 0.985) ? 0.08 : 1;
-    a.beginPath();
-    a.ellipse(48, 48, 42, 42 * blinzeln, 0, 0, Math.PI * 2);
-    a.fillStyle = 'rgba(9, 12, 20, ' + (0.55 + t * 0.3) + ')';
-    a.fill();
-
-    var dx = 0, dy = 0;
-    if (maus.x > -9000) {
-      var lx = maus.x - (window.innerWidth - 70);
-      var ly = maus.y - (window.innerHeight - 110);
-      var d = Math.sqrt(lx * lx + ly * ly) || 1;
-      dx = (lx / d) * 13;
-      dy = (ly / d) * 13;
-    }
-    a.beginPath();
-    a.arc(48 + dx, 48 + dy, 20, 0, Math.PI * 2);
-    a.fillStyle = 'rgba(255, 0, 85, ' + (0.6 + t * 0.35) + ')';
-    a.fill();
-    a.beginPath();
-    a.arc(48 + dx, 48 + dy, 8, 0, Math.PI * 2);
-    a.fillStyle = '#04070d';
-    a.fill();
-    a.beginPath();
-    a.ellipse(48, 48, 42, 42 * blinzeln, 0, Math.PI, Math.PI * 2);
-    a.strokeStyle = 'rgba(255,255,255,' + (0.12 + t * 0.2) + ')';
-    a.lineWidth = 2;
-    a.stroke();
-
-    augeEl.style.left = (window.innerWidth - 70) + 'px';
-    augeEl.style.top = (window.innerHeight - 110) + 'px';
-  }
-
   /* ── Flüstern ─────────────────────────────────────────── */
   var FLUESTERN = [
     '… sie sind noch hier …',
@@ -389,8 +343,6 @@
       ohr.textContent = '…';
     }
 
-    /* Auge */
-    augeZeichnen(t);
   }
 
   function startLoop() {
@@ -401,17 +353,6 @@
     requestAnimationFrame(function raf(now) { tick(now); requestAnimationFrame(raf); });
     document.addEventListener('visibilitychange', function () { tick(performance.now()); });
   }
-
-  /* ── Maus ───────────────────────────────────────────────── */
-  document.addEventListener('mousemove', function (e) {
-    maus.x = e.clientX; maus.y = e.clientY;
-  }, { passive: true });
-  document.addEventListener('touchmove', function (e) {
-    if (e.touches && e.touches[0]) {
-      maus.x = e.touches[0].clientX;
-      maus.y = e.touches[0].clientY;
-    }
-  }, { passive: true });
 
   /* ── Besucherzähler ─────────────────────────────────────── */
   function zaehler() {
