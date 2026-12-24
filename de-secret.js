@@ -152,7 +152,7 @@
     ['Draco Star command suite (dra / ru / ruto) .. [ OK ]', 'ok']
   ];
 
-  /* ── Fehler-Text ──────────────────────────────────────── */
+  /* ── Fehler-Text: viele, dicht, eskalierend ──────────── */
   var ERRORS = [
     ['ERR  0x0001  kernel/aaros.ada:412  interrupt 0x08 watchdog timeout', 'err'],
     ['WARN 0x0A12  drivers/rtl8139: RX ring overrun, resetting NIC', 'warn'],
@@ -182,6 +182,166 @@
     ['ERR  0x00C4  kaiser/pass: cannot abort — retry denied', 'err']
   ];
 
+  /* Vorlagen, aus denen der Rest erzeugt wird — Mischung:
+     Kernel-Panik, Speicher, Netz, Uhrzeit, Besucherzählung. */
+  var ERR_TMPL = [
+    'kernel/{f}:{l}  watchdog timeout  retry {n}',
+    'kaiser/pass: cannot abort — retry denied  #{n}',
+    'kaiser/pass: node {ip} did not answer the shutdown',
+    'kaiser/pass: {n} devices waiting for authorization',
+    'mm/paging.rs:{l}  page fault at 0x{hex}',
+    'net/ip.c: connection from 127.0.0.1:{n} refused',
+    'net/dns: lookup for draco-mao failed, retrying ({n}x)',
+    'fs/aarosfs: inode 0x{hex} vanished mid-write',
+    'gop/framebuffer: {n} frames written after power-off',
+    'clock/rtc: time going backwards ({n} ms)',
+    'process[{n}]: pid does not exist, yet consuming {n}% CPU',
+    'drivers/e1000: descriptor ring corrupted at 0x{hex}',
+    'acpi: _S5 called by unauthorized task {n}',
+    'audio: device not found, but heard at {n} Hz',
+    'proc/kaiser: 0xDEAD steps between us, 0x{hex} remaining',
+    'kaiser/pass: {n} more hosts still to report',
+    'kaiser/pass: cannot abort — retry denied  #{n}',
+    'pci 00:{n}:0.0 unknown device — loading it anyway',
+    'panic: kaiser daemon refused to die (attempt {n})',
+    'kaiser/pass: shutdown broadcast {pct}% deployed'
+  ];
+
+  /* Echte WARN/ERR-Mischung ab Index 26 — per Zufall erzeugt. */
+  function genError(idx) {
+    var f = ['aaros.ada', 'kernel.rs', 'paging.rs', 'rtl8139.c', 'kbd.asm', 'gop.rs', 'net.rs'];
+    var t = ERR_TMPL[idx % ERR_TMPL.length];
+    var hex = Math.floor(Math.random() * 0xFFFF).toString(16).toUpperCase();
+    while (hex.length < 4) hex = '0' + hex;
+    var num = function () { return String(1 + Math.floor(Math.random() * 4096)); };
+    var out = t
+      .replace(/\{f\}/g, f[Math.floor(Math.random() * f.length)])
+      .replace(/\{l\}/g, String(20 + Math.floor(Math.random() * 900)))
+      .replace(/\{hex\}/g, hex)
+      .replace(/\{ip\}/g, '10.' + Math.floor(Math.random() * 255) + '.' +
+               Math.floor(Math.random() * 255) + '.' + Math.floor(Math.random() * 255))
+      .replace(/\{pct\}/g, String(Math.floor(Math.random() * 100)))
+      .replace(/\{n\}/g, num);
+    var isWarn = (idx % 9 === 0);
+    var tag = isWarn ? 'WARN ' : 'ERR  ';
+    return [tag + '0x' + hex + '  ' + out, isWarn ? 'warn' : 'err'];
+  }
+
+  /* ── Phase 1: Boot ────────────────────────────────────── */
+  var bootIndex = 0;
+  var bootNext = 0;
+  function bootTick() {
+    if (aborted || phase !== 'boot') return;
+    if (Date.now() < bootNext) return;
+    if (bootIndex >= BOOT.length) { afterBoot(); return; }
+    var b = BOOT[bootIndex++];
+    line(b[0], b[1]);
+    bootNext = Date.now() + (120 + Math.random() * 180) / SPEED;
+  }
+  function boot() {
+    phase = 'boot';
+    bootNext = 0;
+  }
+
+  /* ── Phase 2: Fehler, die sich häufen ─────────────────── */
+  var errIndex = 0;
+  var errNext = 0;              /* Zeitpunkt (ms), wann die nächsten Zeilen fallen */
+  var ERR_LIMIT = 900;          /* ~15 Minuten gesamt (mit Countdown) */
+  function errorTick() {
+    if (aborted || ended || armed) return;
+    if (phase !== 'errors') return;
+    var now = Date.now();
+    if (now < errNext) return;
+    if (errIndex >= ERR_LIMIT) { arm(); return; }
+
+    /* Mit wachsender Zahl mehrere Zeilen pro Durchgang ausgeben */
+    var n = 1;
+    if (errIndex > 60) n = 2;
+    if (errIndex > 180) n = 3;
+    if (errIndex > 360) n = 4;
+    if (errIndex > 600) n = 6;
+    if (errIndex > 780) n = 9;
+    if (INSTANT) n = Math.max(n, 8);
+
+    for (var k = 0; k < n && errIndex < ERR_LIMIT; k++) {
+      var e;
+      if (errIndex < ERRORS.length) e = ERRORS[errIndex];
+      else e = genError(errIndex);
+      errIndex++;
+      line(e[0], e[1]);
+    }
+    /* Wie lange bis zum nächsten Schwall? — wird schneller, nicht langsamer */
+    var base = 820 - Math.min(620, errIndex * 0.5);
+    errNext = now + (Math.max(90, base) + Math.random() * 140) / SPEED;
+
+    /* Druck: bei jedem Schwall mehr Zittern */
+    stress();
+
+    /* Zusätzlich kleine Panik-Flashs */
+    if (errIndex > 30 && Math.random() < 0.18) flicker();
+  }
+  function afterBoot() {
+    phase = 'errors';
+    gap();
+    say('Initialization complete. Starting kaiser daemon ...', 'ok', 300);
+    say('kaiser: daemon PID 31337 started', 'ok', 400);
+    gap();
+    errNext = Date.now() + 800 / SPEED;
+  }
+
+  /* ── Druck: desto weiter, desto mehr ───────────────────── */
+  var stressLevel = 0;
+  function stress() {
+    var lvl = Math.min(1, errIndex / 600);  /* ab ~600 Fehlern voll */
+    /* Bildschirm schaukelt/drückt: Inset-Schatten wächst mit */
+    var c = $('crt');
+    c.style.boxShadow = 'inset 0 0 ' + (60 + lvl * 220).toFixed(0) + 'px rgba(0,0,0,' +
+      (0.35 + lvl * 0.5).toFixed(2) + ')';
+    /* Und ein Zittern, das mit der Zeit erst zunimmt */
+    document.body.classList.toggle('unease', lvl > 0.25);
+
+    /* Der Bildschirm wird dunkler und röter, je mehr Fehler es sind. */
+    if (!ended) {
+      document.body.style.filter =
+        'brightness(' + (1 - lvl * 0.28).toFixed(2) + ') ' +
+        'saturate(' + (1 + lvl * 0.5).toFixed(2) + ')';
+    }
+
+    /* Herzschlag ab der Mitte: der Rahmen pulsiert. */
+    if (lvl > 0.45 && !window.__dePulse) {
+      window.__dePulse = setInterval(function () {
+        var lel = document.getElementById('crt');
+        if (!lel || ended) return;
+        lel.style.outline = '2px solid rgba(255,59,92,' + (0.15 + Math.random() * 0.4) + ')';
+        setTimeout(function () { lel.style.outline = ''; }, 90);
+      }, 780);
+    }
+
+    /* Der Text läuft langsam davon: das Auge kommt nicht hinterher. */
+    if (lvl > 0.2 && Math.random() < 0.5) {
+      term.scrollTop = Math.max(0, term.scrollTop - (1 + lvl * 6));
+    }
+
+    /* leichtes Zittern */
+    if (lvl > 0.15 && Math.random() < 0.5) {
+      document.body.style.transform = 'translate(' + ((Math.random() - 0.5) * lvl * 3).toFixed(1) + 'px,' +
+        ((Math.random() - 0.5) * lvl * 2).toFixed(1) + 'px)';
+    } else {
+      document.body.style.transform = '';
+    }
+  }
+
+  function flicker() {
+    var el = $('crt');
+    var was = el.style.filter;
+    el.style.filter = 'invert(0.15) hue-rotate(20deg)';
+    setTimeout(function () { el.style.filter = was; }, 70);
+    setTimeout(function () {
+      el.style.filter = 'invert(0.08)';
+      setTimeout(function () { el.style.filter = was; }, 40);
+    }, 140);
+  }
+
   /* ── Phase 1: Boot ────────────────────────────────────── */
   var bootIndex = 0;
   var bootNext = 0;
@@ -201,17 +361,6 @@
   /* ── Phase 2: Fehler, die sich häufen ─────────────────── */
   var errIndex = 0;
   var errNext = 0;              /* Zeitpunkt (ms), wann die nächste Zeile fällt */
-  function errorTick() {
-    if (aborted || ended || armed) return;
-    if (phase !== 'errors') return;
-    if (Date.now() < errNext) return;
-    if (errIndex >= ERRORS.length) { arm(); return; }
-    var e = ERRORS[errIndex];
-    errIndex++;
-    line(e[0], e[1]);
-    if (errIndex > 6 && errIndex % 4 === 0) flicker();
-    errNext = Date.now() + (420 + errIndex * 420 + Math.random() * 400) / SPEED;
-  }
   function afterBoot() {
     phase = 'errors';
     gap();
@@ -278,6 +427,18 @@
       remain = Math.max(0, Math.ceil(TOTAL - elapsed * CDSPEED));
       cdtime.textContent = String(remain);
       cdtime.classList.toggle('urgent', remain <= 60);
+      /* Druck steigt: je näher Null, desto dunkler/zitteriger */
+      var p = 1 - remain / TOTAL;
+      var crt = $('crt');
+      crt.style.boxShadow = 'inset 0 0 ' + (80 + p * 260).toFixed(0) + 'px rgba(0,0,0,' +
+        (0.35 + p * 0.55).toFixed(2) + ')';
+      if (remain <= TOTAL * 0.5 && !ended) document.body.classList.add('unease');
+      if (remain <= 120) {
+        var shake = (0.6 + (1 - remain / 120) * 1.6);
+        document.body.style.transform = 'translate(' +
+          ((Math.random() - 0.5) * shake).toFixed(2) + 'px,' +
+          ((Math.random() - 0.5) * shake * 0.7).toFixed(2) + 'px)';
+      }
       if (remain <= 0) {
         clearInterval(cdTimer);
         timeUp();
@@ -287,8 +448,11 @@
 
   function stopAll() {
     if (cdTimer) { clearInterval(cdTimer); cdTimer = null; }
+    if (window.__dePulse) { clearInterval(window.__dePulse); window.__dePulse = null; }
     promptbar.hidden = true;
     countdown.hidden = true;
+    document.body.style.transform = '';
+    document.body.style.filter = '';
   }
 
   /* ── Phase 4a: Zeit abgelaufen ────────────────────────── */
@@ -297,6 +461,7 @@
     ended = true;
     phase = 'ended';
     stopAll();
+    document.body.style.transform = '';
     document.body.classList.add('selfdestruct');
     document.body.classList.add('shake');
     gap();
@@ -318,6 +483,7 @@
     if (ended || aborted) return;
     ended = true;
     stopAll();
+    document.body.style.transform = '';
     document.body.classList.add('selfdestruct');
     document.body.classList.add('shake');
     gap();
@@ -340,6 +506,7 @@
     if (ended || aborted) return;
     ended = true;
     stopAll();
+    document.body.style.transform = '';
     document.body.classList.add('saved');
     gap();
     say('C:\\> ········', 'dim', 100);
