@@ -236,17 +236,19 @@
     if (bootIndex >= BOOT.length) { afterBoot(); return; }
     var b = BOOT[bootIndex++];
     line(b[0], b[1]);
-    bootNext = Date.now() + (120 + Math.random() * 180) / SPEED;
+    bootNext = Date.now() + (50 + Math.random() * 70) / SPEED;
   }
   function boot() {
     phase = 'boot';
     bootNext = 0;
   }
 
-  /* ── Phase 2: Fehler, die sich häufen ─────────────────── */
+  /* ── Phase 2: Fehler, die sich häufen ───────────────────
+     Die Rate steigt von Anfang an: erst ~5 Zeilen/s, am Ende
+     ~40 Zeilen/s. Insgesamt 1500 Zeilen in ~110 Sekunden.   */
   var errIndex = 0;
-  var errNext = 0;              /* Zeitpunkt (ms), wann die nächsten Zeilen fallen */
-  var ERR_LIMIT = 900;          /* ~15 Minuten gesamt (mit Countdown) */
+  var errNext = 0;
+  var ERR_LIMIT = 2000;
   function errorTick() {
     if (aborted || ended || armed) return;
     if (phase !== 'errors') return;
@@ -254,14 +256,10 @@
     if (now < errNext) return;
     if (errIndex >= ERR_LIMIT) { arm(); return; }
 
-    /* Mit wachsender Zahl mehrere Zeilen pro Durchgang ausgeben */
-    var n = 1;
-    if (errIndex > 60) n = 2;
-    if (errIndex > 180) n = 3;
-    if (errIndex > 360) n = 4;
-    if (errIndex > 600) n = 6;
-    if (errIndex > 780) n = 9;
-    if (INSTANT) n = Math.max(n, 8);
+    /* Wie viele Zeilen pro Schwall? — wächst mit der Fehlerzahl */
+    var p = errIndex / ERR_LIMIT;                       /* 0 .. 1 */
+    var n = 2 + Math.floor(p * 9 + Math.random() * 2);  /* 2 .. 12 */
+    if (INSTANT) n = Math.max(n, 12);
 
     for (var k = 0; k < n && errIndex < ERR_LIMIT; k++) {
       var e;
@@ -270,23 +268,35 @@
       errIndex++;
       line(e[0], e[1]);
     }
-    /* Wie lange bis zum nächsten Schwall? — wird schneller, nicht langsamer */
-    var base = 820 - Math.min(620, errIndex * 0.5);
-    errNext = now + (Math.max(90, base) + Math.random() * 140) / SPEED;
 
-    /* Druck: bei jedem Schwall mehr Zittern */
+    /* Abstand: 190 ms → 40 ms. Die Zeilen fallen schneller als
+       man lesen kann. */
+    var gap = 300 - p * 255;
+    errNext = now + (gap + Math.random() * 60) / SPEED;
+
     stress();
-
-    /* Zusätzlich kleine Panik-Flashs */
-    if (errIndex > 30 && Math.random() < 0.18) flicker();
+    if (errIndex > 20 && Math.random() < 0.25) flicker();
+  }
+  /* Nebenher: einzelne Zeilen von "anderen Prozessen" — unregelmäßig,
+     damit der Bildschirm nie zur Ruhe kommt. */
+  var strayNext = 0;
+  function strayTick() {
+    if (aborted || ended || armed) return;
+    if (phase !== 'errors') return;
+    var now = Date.now();
+    if (now < strayNext) return;
+    strayNext = now + (120 + Math.random() * 420) / SPEED;
+    var e = genError(Math.floor(Math.random() * 9999) + 2000);
+    line(e[0], e[1]);
   }
   function afterBoot() {
     phase = 'errors';
+    strayNext = Date.now() + 200;
     gap();
     say('Initialization complete. Starting kaiser daemon ...', 'ok', 300);
     say('kaiser: daemon PID 31337 started', 'ok', 400);
     gap();
-    errNext = Date.now() + 800 / SPEED;
+    errNext = Date.now() + 200 / SPEED;
   }
 
   /* ── Druck: desto weiter, desto mehr ───────────────────── */
@@ -342,51 +352,11 @@
     }, 140);
   }
 
-  /* ── Phase 1: Boot ────────────────────────────────────── */
-  var bootIndex = 0;
-  var bootNext = 0;
-  function bootTick() {
-    if (aborted || phase !== 'boot') return;
-    if (Date.now() < bootNext) return;
-    if (bootIndex >= BOOT.length) { afterBoot(); return; }
-    var b = BOOT[bootIndex++];
-    line(b[0], b[1]);
-    bootNext = Date.now() + (160 + Math.random() * 240) / SPEED;
-  }
-  function boot() {
-    phase = 'boot';
-    bootNext = 0;
-  }
-
-  /* ── Phase 2: Fehler, die sich häufen ─────────────────── */
-  var errIndex = 0;
-  var errNext = 0;              /* Zeitpunkt (ms), wann die nächste Zeile fällt */
-  function afterBoot() {
-    phase = 'errors';
-    gap();
-    say('Initialization complete. Starting kaiser daemon ...', 'ok', 400);
-    say('kaiser: daemon PID 31337 started', 'ok', 500);
-    gap();
-    errNext = Date.now() + 1200 / SPEED;
-  }
-
-  function flicker() {
-    var el = $('crt');
-    var was = el.style.filter;
-    el.style.filter = 'invert(0.15) hue-rotate(20deg)';
-    setTimeout(function () { el.style.filter = was; }, 70);
-    setTimeout(function () {
-      el.style.filter = 'invert(0.08)';
-      setTimeout(function () { el.style.filter = was; }, 40);
-    }, 140);
-  }
-
   /* ── Phase 3: Aktiviert + Countdown ───────────────────── */
   var armed = false;
   function arm() {
     if (aborted || armed) return;
     armed = true;
-    phase = 'armed';
     phase = 'armed';
     gap();
     line(new Array(49).join('='), 'err');
@@ -591,6 +561,7 @@
     lastTick = now;
     bootTick();
     errorTick();
+    strayTick();
     if (typer) typerTick();
     pump();
   }
