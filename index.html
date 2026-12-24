@@ -6,7 +6,7 @@
 <title>Dracox Mao</title>
 <meta name="description" content="Dracox Mao — FIT, mechatronics major, OS & AI builder.">
 <link rel="icon" type="image/png" href="favicon.png?v=20261217">
-<link rel="stylesheet" href="style.css?v=20261217a">
+<link rel="stylesheet" href="style.css?v=20261226a">
 </head>
 <body>
 
@@ -16,12 +16,12 @@
     <div class="topbar-right">
       <div class="visitor-pill" id="visitor-pill" title="Page views">
         <span class="visitor-dot" aria-hidden="true"></span>
-        <span id="visitor-count">—</span> views
+        <span id="visitor-count">—</span><span class="pill-word"> views</span>
       </div>
       <a class="star-btn" id="star-btn" href="https://github.com/Dracox-Mao/DracoKN" target="_blank" rel="noopener" title="Star DracoKN on GitHub">
         <span class="star-icon" aria-hidden="true">★</span> Star
       </a>
-      <nav class="topbar-nav">
+      <nav class="topbar-nav" id="site-nav">
         <a href="#projects">Projects</a>
         <a href="#about">About</a>
         <a href="#stack">Stack</a>
@@ -32,6 +32,10 @@
         <a href="de.html" lang="de" hreflang="de">Deutsch</a>
         <a class="topbar-cta" href="https://github.com/Dracox-Mao">GitHub</a>
       </nav>
+      <button class="menu-toggle" type="button" aria-label="Toggle menu"
+              aria-expanded="false" aria-controls="site-nav">
+        <span aria-hidden="true">☰</span>
+      </button>
     </div>
   </div>
 </header>
@@ -382,6 +386,37 @@ dracox_mao — Ada × Assembly × Rust</pre>
   document.addEventListener('mousedown', onStart);
   document.addEventListener('mousemove', onMove);
   document.addEventListener('mouseup', onEnd);
+})();
+</script>
+
+
+<script>
+/* 顶栏折叠：≤760px 时收进 ☰ 按钮（三语页面共用） */
+(function () {
+  var bar = document.querySelector('.topbar');
+  var btn = bar && bar.querySelector('.menu-toggle');
+  var nav = bar && bar.querySelector('.topbar-nav');
+  if (!bar || !btn || !nav) return;
+  function setOpen(open) {
+    bar.classList.toggle('nav-open', open);
+    btn.setAttribute('aria-expanded', open ? 'true' : 'false');
+  }
+  btn.addEventListener('click', function (e) {
+    e.stopPropagation();
+    setOpen(!bar.classList.contains('nav-open'));
+  });
+  nav.addEventListener('click', function (e) {
+    if (e.target.closest('a')) setOpen(false);
+  });
+  document.addEventListener('click', function (e) {
+    if (!bar.contains(e.target)) setOpen(false);
+  });
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape') setOpen(false);
+  });
+  window.addEventListener('resize', function () {
+    if (window.innerWidth > 760) setOpen(false);
+  });
 })();
 </script>
 

@@ -717,3 +717,125 @@ footer p { margin: 0.35rem 0; }
   .hero { padding: 2.2rem 1.3rem 1.9rem; }
   .k { min-width: 100%; }
 }
+
+
+/* ═══════════════════════════════════════════════════════════
+   Mobil: Klappbare Kopfleiste + schlanker Hero
+   (gilt für alle Seiten: index / zh / de)
+   ═══════════════════════════════════════════════════════════ */
+/* .mobile-menu */
+/* ═══════════════════════════════════════════════════════════
+   Mobil: Klappbare Kopfleiste + schlanker Hero
+   ═══════════════════════════════════════════════════════════ */
+
+/* Der Klapp-Schalter ist am Desktop nicht zu sehen. */
+.menu-toggle { display: none; }
+
+@media (max-width: 760px) {
+  /* Kopfleiste: eine Zeile — Marke · Zähler · ☰ */
+  .topbar-inner {
+    flex-wrap: nowrap;
+    padding: 0.55rem 0.9rem;
+    gap: 0.5rem;
+  }
+  .brand { font-size: 0.95rem; flex: 0 1 auto; }
+
+  .topbar-right { flex-wrap: nowrap; gap: 0.4rem; }
+  .topbar > .topbar-inner .topbar-right > .visitor-pill {
+    font-size: 0.72rem;
+    padding: 0.2rem 0.55rem;
+  }
+  .star-btn { font-size: 0.72rem; padding: 0.2rem 0.55rem; }
+
+  /* Alle Navigations-Links klappen in ein Panel */
+  .topbar-nav {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 100%;
+    z-index: 101;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 0.35rem;
+    padding: 0.75rem 0.9rem 1rem;
+    background: #eef3fa;
+    border-bottom: 1px solid var(--line);
+    box-shadow: 0 12px 30px rgba(20, 30, 48, 0.16);
+    display: none;
+    max-height: calc(100vh - 3.2rem);
+    overflow-y: auto;
+  }
+  .topbar.nav-open .topbar-nav { display: flex; }
+  .topbar-nav a {
+    display: block;
+    width: 100%;
+    text-align: center;
+    font-size: 0.9rem;
+    padding: 0.55rem 0.9rem;
+  }
+  .topbar-nav .topbar-cta { margin-top: 0.25rem; }
+
+  /* ☰ Schalter */
+  .menu-toggle {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 2.2rem;
+    height: 2.2rem;
+    flex: 0 0 auto;
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    background: var(--bg-surface);
+    color: var(--fg);
+    font-size: 1.1rem;
+    line-height: 1;
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .menu-toggle:active { background: var(--accent-soft); }
+  .topbar.nav-open .menu-toggle { background: var(--accent-soft); border-color: var(--accent); }
+
+  /* Zähler auf dem Handy nur die Zahl, Rest weglassen */
+  .visitor-pill .pill-word { display: none; }
+
+  /* ── Schlanker Hero ─────────────────────────────────── */
+  .hero { padding: 1.5rem 1.15rem 1.3rem; }
+  .eyebrow { font-size: 0.68rem; margin-bottom: 0.55rem; letter-spacing: 0.1em; }
+  .hero h1 {
+    font-size: clamp(1.55rem, 7.4vw, 1.95rem);
+    line-height: 1.14;
+    margin-bottom: 0.6rem;
+  }
+  .hero .tagline {
+    font-size: 0.86rem;
+    line-height: 1.55;
+    margin: 0 0 0.75rem;
+  }
+  .hero .logo {
+    font-size: 0.68rem;
+    padding: 0.4rem 0.6rem;
+    margin-bottom: 0.8rem;
+  }
+  .hero .links {
+    gap: 0.35rem;
+  }
+  .hero .links a {
+    font-size: 0.78rem;
+    padding: 0.28rem 0.7rem;
+  }
+  /* Der große Pixel-Wal wird zu einem schmalen Streifen über dem Text */
+  .hero-grid { gap: 0.9rem; }
+  .hero .pixel-stage {
+    order: -1;
+    width: 100%;
+    flex-direction: row;
+    justify-content: center;
+    gap: 0.5rem;
+    padding: 0.45rem 0.6rem;
+  }
+  .hero .pixel-stage .pixel-svg {
+    width: 86px;
+    height: auto;
+  }
+  .hero .pixel-caption { font-size: 0.66rem; }
+}
