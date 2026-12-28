@@ -213,26 +213,43 @@ vec4 renderOrb(vec2 coord) {
 }
 
 void main() {
-    // full-screen fluid: same fluidInterior() field, scaled to whole viewport
-    vec2 uv = gl_FragCoord.xy / vec2(uOrb[0].x, uOrb[0].y);
+    // 全屏流体：同一套噪声函数，铺满整个视口，加大对比让流动更清晰
+    vec2 res = vec2(uOrb[0].x, uOrb[0].y);
+    vec2 uv = gl_FragCoord.xy / res;
     float t = uOrb[0].w;
     vec2 q = uv * 2.0 - 1.0;
     q.y = -q.y;
-    vec2 uvD = uv * 1.05 + 0.5;
-    vec2 dq = uvD + curlish(uvD, t * 0.04 * 3.5) * (12.0 + 12.0 * uOrb[2].x);
-    float f = fluidNoise(dq, t * 3.5);
-    float swirl = snoise(vec3(dq * 0.8 + f * 1.5, t * 3.5 * 0.035)) * 0.5 + 0.5;
+
+    // 以屏幕短边为基准的尺度，保证各种屏幕观感一致
+    float s = min(res.x, res.y) / 380.0;
+    vec2 p = (uv - 0.5) * s;
+
+    // 大尺度域扭曲
+    vec2 dq = p * 1.6 + 0.5;
+    vec2 warp = curlish(dq, t * 0.055) * 11.0;
+    float f = fluidNoise(dq + warp, t * 0.55);
+    float swirl = snoise(vec3((dq + warp) * 0.9 + f * 1.7, t * 0.06)) * 0.5 + 0.5;
     float n = f * 0.5 + 0.5;
-    vec3 base = mix(uOrb[4].rgb * 0.85, uOrb[4].rgb * 0.92, uOrb[2].y);
-    vec3 flow = uOrb[5].rgb * 0.95;
-    vec3 shadow = mix(uOrb[5].rgb * 0.45, uOrb[5].rgb * 0.75, uOrb[2].y);
-    vec3 accent = mix(mix(uOrb[3].rgb, uOrb[5].rgb, 0.5), mix(uOrb[3].rgb, uOrb[4].rgb, 0.5), uOrb[2].y);
-    vec3 col = mix(base, flow, smoothstep(0.2, 0.5, n));
-    col = mix(col, uOrb[3].rgb, smoothstep(0.35, 0.65, n + swirl * 0.25));
-    col = mix(col, shadow, smoothstep(0.6, 0.85, swirl) * 0.55);
-    col = mix(col, accent, smoothstep(0.5, 0.8, n * swirl) * 0.35);
+
+    // 提亮并压暗，让颜色有层次（不是一片淡蓝）
+    float k = smoothstep(0.34, 0.66, n);
+    float k2 = smoothstep(0.55, 0.88, n + swirl * 0.18);
+    float k3 = smoothstep(0.68, 0.96, swirl);
+
+    vec3 light = uOrb[3].rgb;
+    vec3 mid   = uOrb[4].rgb;
+    vec3 dark  = uOrb[5].rgb;
+
+    vec3 col = mix(light, mid, k);
+    col = mix(col, dark, k2 * 0.92);
+    // 深色流纹（比原色再压一档，制造“丝状”边缘）
+    vec3 deep = dark * 0.58;
+    col = mix(col, deep, k3 * 0.50);
+    // 高光带
+    col += (vec3(1.0) - col) * smoothstep(0.80, 1.0, n * 1.05) * 0.35;
+
     gl_FragColor = vec4(col, 1.0);
-}`;
+}`;;
 
   var VS_SRC = 'attribute vec2 aPos; void main(){ gl_Position = vec4(aPos, 0.0, 1.0); }';
 
