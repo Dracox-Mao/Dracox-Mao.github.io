@@ -839,3 +839,27 @@ footer p { margin: 0.35rem 0; }
   }
   .hero .pixel-caption { font-size: 0.66rem; }
 }
+
+/* ── Live fluid background (DeepSeek fluid-blob shader) ──── */
+canvas.bg-orb {
+  position: fixed;
+  inset: 0;
+  width: 100vw;
+  height: 100vh;
+  z-index: 0;
+  pointer-events: none;
+  display: block;
+}
+body { position: relative; }
+main, .topbar { position: relative; z-index: 1; }
+@media (prefers-reduced-motion: reduce) { canvas.bg-orb { display: none; } }
+
+/* 页面内容卡片半透明，透出流体背景 */
+.card {
+  background: color-mix(in srgb, var(--bg-surface) 80%, transparent);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+}
+.hero {
+  background: color-mix(in srgb, var(--bg-tint) 78%, transparent);
+}
