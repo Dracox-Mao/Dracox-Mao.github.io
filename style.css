@@ -851,15 +851,14 @@ canvas.bg-orb {
   display: block;
 }
 body { position: relative; }
-main, .topbar { position: relative; z-index: 1; }
+main { position: relative; z-index: 1; }
+.topbar { position: sticky; z-index: 100; }
 @media (prefers-reduced-motion: reduce) { canvas.bg-orb { display: none; } }
 
 /* 页面内容卡片半透明，透出流体背景 */
 .card {
-  background: color-mix(in srgb, var(--bg-surface) 80%, transparent);
-  backdrop-filter: blur(6px);
-  -webkit-backdrop-filter: blur(6px);
+  background: color-mix(in srgb, var(--bg-surface) 30%, transparent);
 }
 .hero {
-  background: color-mix(in srgb, var(--bg-tint) 78%, transparent);
+  background: color-mix(in srgb, var(--bg-tint) 30%, transparent);
 }
