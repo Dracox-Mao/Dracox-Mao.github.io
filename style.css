@@ -216,6 +216,19 @@ h2 {
 }
 .tagline strong { color: var(--fg); font-weight: 600; }
 
+.quote-line {
+  margin: 0 0 1.3rem;
+  padding-left: 0.9rem;
+  border-left: 2px solid var(--accent);
+  font-family: "Noto Serif SC", "Source Han Serif SC", "Liberation Serif", "DejaVu Serif", serif;
+  font-style: italic;
+  font-size: 0.95rem;
+  line-height: 1.55;
+  color: var(--fg-dim);
+  letter-spacing: 0.01em;
+}
+
+
 p { margin: 0 0 0.95rem; }
 p:last-child { margin-bottom: 0; }
 
